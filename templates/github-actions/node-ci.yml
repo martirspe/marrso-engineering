@@ -1,0 +1,15 @@
+# Caller example. Replace OWNER and MDS_COMMIT_SHA after publishing this repository.
+# Configure Actions access for the private central repository first.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    uses: OWNER/marrso-engineering/.github/workflows/node-ci.yml@MDS_COMMIT_SHA
+    with:
+      node-version: '26'
+      test-script: 'test:unit'

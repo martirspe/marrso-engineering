@@ -1,0 +1,12 @@
+# Plantilla ilustrativa para proyecto nuevo con un servicio.
+# APP_IMAGE debe ser una referencia por digest, por ejemplo registry/app@sha256:...
+# Ajustar el puerto interno y health check al proceso real antes de adoptar.
+services:
+  app:
+    image: ${APP_IMAGE:?APP_IMAGE must be a digest reference}
+    env_file:
+      - ${APP_ENV_FILE:?APP_ENV_FILE must point to a protected file}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:3000"
+    restart: unless-stopped
+    stop_grace_period: 30s

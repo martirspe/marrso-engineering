@@ -1,0 +1,80 @@
+# Reusable checks for npm projects with a root package-lock.json.
+# No secrets, registry writes, deployment, or production environment access.
+name: MDS Node CI
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version used by the calling project
+        type: string
+        required: false
+        default: '26'
+      run-env-check:
+        type: boolean
+        required: false
+        default: true
+      run-lint:
+        type: boolean
+        required: false
+        default: true
+      run-test:
+        type: boolean
+        required: false
+        default: true
+      test-script:
+        description: Noninteractive npm script selected by the caller
+        type: string
+        required: false
+        default: 'test'
+      run-build:
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mds-node-ci-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Validate environment
+        if: inputs.run-env-check
+        run: npm run env:check
+      - name: Lint
+        if: inputs.run-lint
+        run: npm run lint
+      - name: Ensure lint did not rewrite tracked files
+        if: inputs.run-lint
+        run: git diff --exit-code
+      - name: Check types when available
+        run: npm run typecheck --if-present
+      - name: Test
+        if: inputs.run-test
+        env:
+          TEST_SCRIPT: ${{ inputs.test-script }}
+        run: |
+          case "$TEST_SCRIPT" in
+            *[!a-zA-Z0-9:_-]*|'') echo 'Invalid test script name'; exit 1 ;;
+          esac
+          npm run "$TEST_SCRIPT"
+      - name: Build
+        if: inputs.run-build
+        run: npm run build

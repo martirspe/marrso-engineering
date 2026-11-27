@@ -1,0 +1,9 @@
+# Estructura de proyectos
+
+Una aplicación debe permitir encontrar rápidamente: entrada de ejecución, contrato de configuración, comandos, pruebas, despliegue y recuperación. El nombre exacto de carpetas de código (`apps/`, `frontend/`, `server/`) pertenece al proyecto y no se normaliza retroactivamente.
+
+Para proyectos nuevos, incluir README de arranque, archivo de instrucciones para agentes si se usa, plantilla de entorno, lockfile, pruebas y guía operativa. Añadir Dockerfile, Compose, Terraform, workers o paquetes **solo si se usan**. La estructura de ejemplo nunca prevalece sobre límites de dominio o requisitos del framework.
+
+En proyectos existentes, primero agregar enlaces y comandos consistentes; reorganizar rutas solo por una necesidad independiente, con imports, CI, deploy y documentación verificados. Ver [guía de proyecto nuevo](../docs/NEW_PROJECT.md).
+
+Estructura estándar de `scripts/`: dejar en la raíz solo las entradas operativas estables (`deploy.sh`, `backup.sh`, `bootstrap-host.sh`, `restore-backup.sh` y ayudas shell que ellas requieren) y un `README.md` breve. Organizar los demás scripts por responsabilidad real en subcarpetas como `dev/`, `data/`, `ai/`, `themes/`, `tools/` o `qa/`; crear solo categorías con archivos existentes. Las pruebas y utilidades de un dominio viven junto a ese dominio. Esta estructura sigue el patrón de Agopify y se aplica también a proyectos existentes cuando las referencias se pueden migrar con seguridad. Mantener estable cualquier ruta consumida fuera del repositorio hasta verificar el corte. Tras mover un script, revisar su cálculo de raíz, imports relativos, comandos npm, Dockerfile, Compose, `.dockerignore`, CI, documentación y archivos generados que citan la ruta. Retirar scripts temporales y rutas legacy sin consumidores comprobados; no dejar wrappers de compatibilidad permanentes ni carpetas vacías.

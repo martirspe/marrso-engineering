@@ -1,0 +1,20 @@
+# Plantilla ilustrativa: reemplazar <...> y adaptar rutas/comandos al proyecto.
+# Construir con --build-arg NODE_BASE_IMAGE=node:<version>@sha256:<verified-digest>.
+ARG NODE_BASE_IMAGE
+FROM ${NODE_BASE_IMAGE} AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM ${NODE_BASE_IMAGE} AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+RUN mkdir -p /app && chown node:node /app
+COPY --from=build /app/package.json /app/package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /app/dist ./dist
+USER node
+# Sustituir por el comando de inicio real. Si no existe, no usar la plantilla.
+CMD ["node", "dist/main.js"]
