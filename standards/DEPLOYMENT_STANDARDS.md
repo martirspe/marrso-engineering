@@ -36,3 +36,21 @@ La interfaz objetivo usa scripts npm **solo cuando aplican**: `setup`, `dev`, `b
 ## CI/CD
 
 Los workflows compartidos serán opcionales y versionados. Cada repo activa solo jobs pertinentes: validación, lint, test, build, escaneo de secretos y dependencias; si hay imagen, escaneo de contenedor, SBOM y publicación privada; si hay staging, deploy, smoke y promoción. Permisos mínimos por job, concurrencia por entorno, protección de producción e identidad temporal cuando esté disponible. La configuración de despliegue particular queda en el repo de aplicación.
+
+## Garantías de preparación, activación y recuperación
+
+**Obligatorio al adoptar este contrato en un proyecto con despliegue propio:**
+
+- Conservar una entrada operativa por proyecto. Las acciones existentes se mantienen; la recuperación, cuando esté implementada y probada, es otra acción de esa entrada. No convertir helpers internos en una segunda interfaz de despliegue.
+- Preparar todas las imágenes antes de detener aplicaciones. Construir en serie cuando el host lo requiera y medir RAM/disco para convivir con los servicios activos. Documentar una ventana de mantenimiento si esa convivencia no es viable; no prometer cero downtime en una réplica.
+- Antes de sustituir la revisión o configuración, conservar identificadores inmutables de las imágenes efectivamente desplegadas, revisión anterior, configuración efectiva y mounts necesarios para recuperar. Guardar copias que contengan secretos fuera de Git, contextos de build y logs, con acceso restringido y retención definida; no imprimir Compose renderizado.
+- Ejecutar migraciones como tarea explícita y única antes de activar la nueva aplicación. Los reinicios y la recuperación de imágenes no ejecutan migraciones implícitas. Definir el control de escritores y el comportamiento ante DDL parcial según el motor real; no reiniciar automáticamente código incompatible.
+- Ante fallos, conservar la fase y la revisión seleccionada y devolver error. Una recuperación de imágenes no revierte esquema, datos ni configuración global del host. Automatizarla solo con compatibilidad comprobada; en otro caso exigir decisión explícita. No restaurar bases ni borrar volúmenes como efecto secundario de un deploy fallido.
+- Separar bootstrap del host (paquetes, firewall, certificados y cambios globales) de las actualizaciones ordinarias. Regenerar o recargar mounts y upstreams solo cuando la topología lo requiera, de forma acotada y comprobada. Esta necesidad justifica recrear un proxy concreto, no recrear servicios indiscriminadamente.
+- Verificar identidad del servicio además de HTTP/health: en varias superficies, detectar un frontend equivocado servido con HTTP 200, bundles ausentes y políticas de indexación. Comprobar routing interno y HTTPS/vhosts del host por separado; registrar qué borde/CDN queda sin verificar.
+
+**Pruebas mínimas:** build fallido antes de detener servicios, migración fallida sin activación, activación fallida sin falso éxito, recuperación sin migraciones ni reemplazo de datos, aislamiento de volúmenes y fallo ante aplicación equivocada. Dobles de Docker prueban orquestación; no sustituyen un ensayo aislado de Compose, persistencia, restore y recuperación en Linux antes de certificar producción.
+
+**Recomendado:** conservar releases por ID inmutable, tags de retención para imágenes previas y un procedimiento deliberado de limpieza tras ensayar recuperación. Evolucionar a artefactos construidos en CI y promoción por digest cuando exista registro y destino; el flujo Git en un VPS sigue siendo una modalidad distinta y debe declararse como tal.
+
+**Evidencia y límites:** Reclamo Fácil incorpora estas garantías con pruebas locales de fases simuladas y HTTP. El ensayo real de actualización, migración, recuperación y TLS en Linux permanece pendiente; esta referencia no certifica gohabix, agopify ni otros consumidores.

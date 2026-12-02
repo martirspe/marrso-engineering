@@ -1,5 +1,9 @@
 # Changelog
 
+## Sin publicar — 2026-12-02
+
+- Precisa preparación sin detener aplicaciones, snapshots privados de configuración e imágenes, migraciones explícitas, recuperación condicionada a compatibilidad, separación de bootstrap y update, verificación de identidad por superficie y pruebas de fallos. La evidencia local de Reclamo Fácil no certifica un despliegue productivo ni otros consumidores.
+
 ## Sin publicar — 2026-11-27
 
 - Define una raíz breve para `docs/` y `scripts/`: guía operativa e índice, entradas shell productivas estables y subcarpetas por responsabilidad real. Exige migrar referencias y retirar rutas legacy o temporales sin consumidores; sincroniza la skill fuente e instalada.
