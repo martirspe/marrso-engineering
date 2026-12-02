@@ -1,34 +1,59 @@
 # MARRSO Engineering
 
-Framework de ingeniería interno para los productos de MARRSO. Su fuente de principios es la [Engineering Constitution](ENGINEERING_CONSTITUTION.md). `marrso` es una aplicación más: este repositorio no contiene su lógica de negocio ni secretos.
+**Estándares de ingeniería para construir, desplegar y operar los productos de MARRSO.**
 
-**Estado:** `0.1.0-draft`, sin publicación. La primera capacidad aplicada localmente es **MDS (Deployment Standard)**: contratos de entorno, operación y despliegue. Los demás estándares orientan decisiones futuras y se adoptan por proyecto; no cambian aplicaciones automáticamente.
+MARRSO Engineering reúne contratos, plantillas y criterios de verificación que los equipos adoptan en sus propios repositorios. Busca reducir el trabajo repetido y los errores de operación. Cada producto conserva su arquitectura, sus datos y su ciclo de publicación.
 
-**Prioridad actual:** alinear variables equivalentes y usar los mismos comandos de desarrollo y despliegue en todos los proyectos. Se comparten plantillas y controles probados; una CLI central no es requisito.
+[Constitución](./ENGINEERING_CONSTITUTION.md) · [Cómo adoptar](#cómo-adoptar-el-estándar) · [Catálogo de variables](./catalog/VARIABLES.md) · [Plantillas](./templates/README.md) · [Estado y versiones](#estado-y-versiones)
 
-## Mapa
+## Qué estandariza
 
-- [Constitución](ENGINEERING_CONSTITUTION.md): prioridades, autoridad, obligaciones y límites.
-- [Estándares](standards/): arquitectura, stack, estructura, código, nombres, API, datos, seguridad, pruebas, documentación, despliegue, observabilidad, IA y Git.
-- [Arquitectura](architecture/decisions/README.md): ADRs, referencias y patrones con evidencia.
-- [MDS](standards/ENVIRONMENT_VARIABLES.md): entorno; [despliegue](standards/DEPLOYMENT_STANDARDS.md), [operación](standards/OPERATIONS.md) y [CI/CD](standards/CI_CD.md).
-- [Desarrollo local](standards/LOCAL_DEVELOPMENT.md): apps en el host, infraestructura Docker, comandos y pruebas aisladas.
-- [Catálogo de variables](catalog/VARIABLES.md) y [plantillas](templates/README.md): seleccionar y adaptar, nunca sobrescribir automáticamente.
-- [Adopción](docs/ADOPTION.md), [gobierno](docs/GOVERNANCE.md) y [proyecto nuevo](docs/NEW_PROJECT.md).
-- [Roadmap](docs/ROADMAP.md): estado real de constitución, MDS, paquetes, tooling y portal.
-- [Preparación para adopción](docs/READINESS.md): verificaciones locales y condiciones para activar CI o despliegue.
-- [Evaluación transversal de fase 0](docs/PHASE0_ASSESSMENT.md): arquitectura, funciones repetidas, riesgos y prioridades basados en los proyectos locales.
-- [Skill de adopción](skills/adopt-marrso-engineering/SKILL.md): instrucciones breves para aplicar el estándar a un proyecto en un chat nuevo.
+**MDS** es la primera capacidad operativa de MARRSO Engineering. Define cómo configurar entornos, desarrollar en local, verificar cambios y operar un despliegue.
 
-## Cómo se usa
+| Área | Contrato |
+|---|---|
+| **Entorno** | Nombres canónicos, plantillas autónomas, un `.env` privado por instalación y validación antes del arranque. [Variables de entorno](./standards/ENVIRONMENT_VARIABLES.md) |
+| **Desarrollo local** | Aplicaciones en el host con recarga nativa e infraestructura necesaria en Docker. [Desarrollo local](./standards/LOCAL_DEVELOPMENT.md) |
+| **Despliegue y recuperación** | Entrada de producción común, preflight, backup cuando hay datos, comprobación de salud y recuperación según el esquema. [Operación](./standards/OPERATIONS.md) · [Despliegue](./standards/DEPLOYMENT_STANDARDS.md) |
+| **Calidad y seguridad** | Pruebas proporcionales al riesgo, controles de frontera y CI reproducible. [Pruebas](./standards/TESTING_STANDARDS.md) · [Seguridad](./standards/SECURITY_STANDARDS.md) · [CI/CD](./standards/CI_CD.md) |
+| **Estructura y documentación** | Entradas operativas en `scripts/`, un README de entrada y una guía operativa por producto. [Estructura](./standards/PROJECT_STRUCTURE.md) · [Documentación](./standards/DOCUMENTATION_STANDARDS.md) |
 
-1. Leer la constitución y el estándar pertinente.
-2. Inspeccionar el código, reglas y constitución del producto; registrar baseline y excepciones.
-3. Proponer un PR pequeño en el producto, con pruebas y recuperación cuando aplique.
-4. Registrar versión y commit de este framework adoptados; actualizar por PR, no por sincronización automática.
+El resto de los [estándares](./standards/) cubre arquitectura, stack, código, API, datos, observabilidad, IA y flujo de trabajo en Git.
 
-El [workflow Node reutilizable](.github/workflows/node-ci.yml) aporta checks de solo lectura a repositorios npm compatibles, una vez publicado y autorizado por GitHub. El comando común objetivo es `cd /opt/<proyecto> && bash scripts/deploy.sh update`; todavía no está implementado en todas las apps. La [auditoría inicial](docs/ADOPTION_MATRIX.md) es inventario, no certificación de los productos.
+## Cómo adoptar el estándar
 
-## Versionamiento
+Para un **proyecto nuevo**, sigue la [guía de inicio](./docs/NEW_PROJECT.md). Para un **producto existente**, empieza por la [guía de adopción](./docs/ADOPTION.md) y aplica el cambio por etapas.
 
-`VERSION` y `CHANGELOG.md` versionan este repositorio. Cada release tiene tag y commit verificable. Los workflows consumidores se fijan por SHA. El repositorio todavía no tiene commit, remoto ni release; los archivos están listos para revisión local.
+1. **Levanta la línea base.** Identifica los comandos, variables, servicios, datos persistentes y destinos que el producto utiliza hoy.
+2. **Alinea un contrato.** Adapta las plantillas al stack del proyecto y conserva los valores privados, la compatibilidad y los datos.
+3. **Verifica y documenta.** Prueba los comandos, registra el alcance comprobado y actualiza `docs/OPERATIONS.md` en el mismo cambio.
+4. **Registra el corte.** Alinea los consumidores antes de retirar rutas antiguas. Anota la versión y el commit del estándar cuando se adopte una referencia publicada.
+
+La [skill de adopción](./skills/adopt-marrso-engineering/SKILL.md) lleva este procedimiento a un proyecto de MARRSO.
+
+### Operación común
+
+En los productos que ya implementan MDS, el operador ejecuta estos comandos desde el checkout del producto en el destino autorizado:
+
+```bash
+bash scripts/deploy.sh check
+bash scripts/deploy.sh update
+bash scripts/deploy.sh status
+```
+
+Consulta `docs/OPERATIONS.md` en el producto antes de ejecutar `first` o `update`. La guía identifica el destino, los datos que protege el despliegue y cómo verificar el resultado. [Estándar de la guía operativa](./standards/DOCUMENTATION_STANDARDS.md)
+
+## Referencias del repositorio
+
+| Recurso | Cuándo consultarlo |
+|---|---|
+| [Engineering Constitution](./ENGINEERING_CONSTITUTION.md) y [gobernanza](./docs/GOVERNANCE.md) | Para resolver prioridades, excepciones y cambios de contrato. |
+| [Catálogo de variables](./catalog/VARIABLES.md) y [plantillas](./templates/README.md) | Para elegir nombres y adaptar archivos de entorno, Docker, CI u operación. |
+| [Decisiones de arquitectura](./architecture/decisions/README.md), [patrones](./architecture/patterns/README.md) y [referencias](./architecture/reference-architectures/README.md) | Para entender decisiones transversales y sus antecedentes. |
+| [Piloto](./docs/PILOT.md), [matriz de adopción](./docs/ADOPTION_MATRIX.md) y [hoja de ruta](./docs/ROADMAP.md) | Para consultar el alcance registrado y las verificaciones pendientes. La [evaluación inicial](./docs/PHASE0_ASSESSMENT.md) recoge la evidencia de los proyectos. |
+
+## Estado y versiones
+
+[Versión de trabajo](./VERSION) **`0.1.0-draft`**. La [guía de preparación](./docs/READINESS.md) reúne la evidencia disponible y las condiciones para activar CI compartido o automatizar producción. El [workflow Node reutilizable](./.github/workflows/node-ci.yml) ejecuta comprobaciones de solo lectura. Para consumirlo, el producto necesita acceso al repositorio y una referencia publicada fijada por SHA.
+
+Para proponer un cambio transversal, aporta evidencia de los consumidores, explica el impacto de compatibilidad y actualiza el [changelog](./CHANGELOG.md) cuando cambie un contrato. Consulta las [instrucciones del repositorio](./AGENTS.md) antes de editar un estándar.
